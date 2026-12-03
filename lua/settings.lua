@@ -37,6 +37,7 @@ vim.opt.cursorline = true
 vim.opt.cursorlineopt = 'number'
 
 -- Status column (only when number is enabled in the target window)
+vim.opt.signcolumn = 'yes'
 _G.statuscol = function()
   local win = vim.g.statusline_winid or 0
   if not vim.wo[win].number then
@@ -52,17 +53,7 @@ vim.opt.splitright = true
 
 -- Clipboard
 vim.opt.clipboard = 'unnamedplus'
-vim.g.clipboard = {
-  name = 'OSC 52',
-  copy = {
-    ['+'] = require('vim.ui.clipboard.osc52').copy('+'),
-    ['*'] = require('vim.ui.clipboard.osc52').copy('*'),
-  },
-  paste = {
-    ['+'] = require('vim.ui.clipboard.osc52').paste('+'),
-    ['*'] = require('vim.ui.clipboard.osc52').paste('*'),
-  },
-}
+vim.g.clipboard = 'pbcopy'
 
 -- Turn off logo
 vim.opt.shortmess:append('I')

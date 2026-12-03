@@ -20,6 +20,7 @@ local function config()
           },
         },
         gui = {
+          showNumstatInFilesView = true,
           showBottomLine = false,
           showCommandLog = false,
         },
@@ -27,7 +28,16 @@ local function config()
       win = {
         border = 'none',
         width = 0.9999,
-        height = 0.9999,
+        row = 1,
+        height = function()
+          return math.max(1, vim.o.lines - vim.o.cmdheight - 2)
+        end,
+        on_win = function(terminal)
+          require('lazygit_stats').attach(terminal)
+        end,
+        on_close = function(terminal)
+          require('lazygit_stats').detach(terminal)
+        end,
         style = {
           backdrop = false,
         },
@@ -101,10 +111,6 @@ local float_win = {
   backdrop = false,
 }
 
--- Snacks identifies a terminal by its command string: get() and toggle() must
--- receive the exact same string or a second terminal gets created.
-local codex_cmd = 'sh -c "codex resume --last 2>/dev/null || codex"'
-
 local function term_keys()
   local keys = {}
   for i = 1, 10 do
@@ -141,19 +147,6 @@ return {
         Snacks.picker.explorer()
       end,
       desc = 'File explorer',
-    },
-    {
-      '<A- >',
-      function()
-        local existing = Snacks.terminal.get(codex_cmd, { cwd = vim.fn.getcwd(), create = false })
-        hide_others(existing and existing.buf)
-        Snacks.terminal.toggle(codex_cmd, {
-          cwd = vim.fn.getcwd(),
-          win = vim.tbl_extend('force', float_win, { title = ' Codex ', title_pos = 'center' }),
-        })
-      end,
-      desc = 'Codex',
-      mode = { 'n', 't' },
     },
     {
       '<A-p>',

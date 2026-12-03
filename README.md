@@ -9,9 +9,9 @@ Opinionated Neovim config optimized for fast navigation, minimal UI noise, and s
 - **Navigation:** [Snacks.nvim](https://github.com/folke/snacks.nvim) smart file search, live grep, LSP pickers, and a floating explorer with preview.
 - **Editing:** native Neovim LSP, [blink.cmp](https://github.com/Saghen/blink.cmp) completion, Treesitter highlighting, indentation guides, and symbol references.
 - **Images:** Snacks image renders Markdown images inline in supported terminals such as Ghostty and Kitty, and opens image files directly in Neovim.
-- **Git:** inline hunk previews and blame with [gitsigns.nvim](https://github.com/lewis6991/gitsigns.nvim), floating lazygit with delta, and merge conflict helpers.
+- **Git:** Git signs and inline diff overlays with [mini.diff](https://github.com/nvim-mini/mini.diff), floating lazygit with delta, and merge conflict helpers.
 - **Review:** local line comments with [fude.nvim](https://github.com/flexphere/fude.nvim), plus an optional MCP server for agent replies and thread resolution.
-- **Tools:** floating shell terminals and Codex, Conform formatting, nvim-lint, and Python debugging with DAP.
+- **Tools:** floating shell terminals, Conform formatting, nvim-lint, and Python debugging with DAP.
 - **Workspace:** automatic session save/restore, Barbar buffer tabs, recently closed buffers via bufstack, fuzzy command completion, and which-key hints.
 - **Appearance:** [Obscure](https://github.com/mikovskii/obscure.nvim) syntax colors with a shared UI layer for flat backgrounds, muted inactive elements, consistent selections, and subdued diff colors.
 - **Search:** hlslens match hints and nvim-scrollbar v2 with diagnostic, search, and Git markers.
@@ -33,7 +33,6 @@ Feature-specific tools are installed separately; there is no automatic language-
 | --- | --- |
 | Git UI | `lazygit` and `delta` |
 | Images | ImageMagick (`magick`); a terminal supporting Kitty graphics, such as Ghostty |
-| Codex terminal | `codex` on `PATH`, already authenticated |
 | Python debugging | `python3` with `debugpy`; `VIRTUAL_ENV` selects the debuggee's interpreter |
 | Agent review via MCP | `uv` and Python 3.12; see [MCP setup](mcp/README.md) |
 | Input-source switching | `macism` on macOS, `im-select.exe` on Windows/WSL, or `fcitx5-remote`, `fcitx-remote`, or `ibus` on Linux |
@@ -77,7 +76,7 @@ The scrollbar currently tracks `refactor/v2`, as recorded in its plugin spec and
 
 Clipboard operations use OSC 52 for both copy and paste. The terminal must support and permit those operations, including any terminal multiplexer in between.
 
-On macOS, configure the terminal to send Option as Alt/Meta. Some Alt combinations, especially `Alt+Space`, `Alt+Esc`, and shifted digits, may need terminal or system shortcut adjustments.
+On macOS, configure the terminal to send Option as Alt/Meta. Some Alt combinations, especially `Alt+Esc` and shifted digits, may need terminal or system shortcut adjustments.
 
 ### Lazygit syntax colors
 
@@ -119,8 +118,7 @@ Command-line completion for `:`, `/`, and `?` uses cmdline.nvim; cycle suggestio
 | --- | --- |
 | `Alt+g` | Toggle lazygit |
 | `Alt+Shift+g` | Open lazygit for the current file and search for the line's blame commit |
-| `Alt+i` | Preview the current Git hunk inline |
-| `Alt+Space` | Toggle Codex for the current working directory |
+| `Alt+i` | Toggle inline diff overlay for the current buffer |
 | `Alt+Shift+1` … `Alt+Shift+9`, `Alt+Shift+0` | Toggle shell terminal 1 … 10 |
 | `Alt+Esc` in Terminal mode | Enter terminal Normal mode |
 | `Space+rr` / `Space+rq` | Start / stop local review |
@@ -131,7 +129,9 @@ Command-line completion for `:`, `/`, and `?` uses cmdline.nvim; cycle suggestio
 | `Space+rf` / `Space+rp` | Review changed files / toggle review panel |
 | `]r` / `[r` | Next / previous review comment |
 
-Only one managed floating terminal is shown at a time. Toggle it with its shortcut to hide it while preserving the process. Codex first tries `codex resume --last`, then starts a new session if that fails. In terminal Normal mode, use Vim motions to inspect the buffer and `i` to return to terminal input. Full-screen terminal applications may keep their own history outside Neovim's scrollback.
+Only one managed floating terminal is shown at a time. Toggle it with its shortcut to hide it while preserving the process. In terminal Normal mode, use Vim motions to inspect the buffer and `i` to return to terminal input. Full-screen terminal applications may keep their own history outside Neovim's scrollback.
+
+A one-line summary above lazygit (`5 files +120 -34`) shows total uncommitted changes relative to `HEAD`: staged and unstaged changes combined, plus untracked files (excluding ignored files). Binary files contribute to the file count, not line totals. The summary refreshes asynchronously about every two seconds after the previous scan finishes and reflects files on disk, not unsaved buffer edits. It is scoped to the repository where the lazygit terminal was launched; reopen lazygit from the new directory after switching repositories inside lazygit.
 
 The optional review MCP server reads and updates local Fude threads; it does not publish GitHub comments. Setup, protocol details, and tests are documented in [mcp/README.md](mcp/README.md).
 
@@ -197,4 +197,18 @@ With plugins and the external Obscure bat theme installed:
 nvim --headless '+luafile tests/theme_ui.lua' +qa!
 ```
 
-This checks theme changes, UI backgrounds and accents, explorer preview, icons, and delta diff backgrounds. MCP checks are listed separately in [mcp/README.md](mcp/README.md).
+This checks theme changes, UI backgrounds and accents, explorer preview, icons, and delta diff backgrounds.
+
+With mini.diff installed, check external edits, staging/reset, commits, overlay, scrollbar integration, and preservation of unsaved buffer edits in a temporary Git repository:
+
+```sh
+nvim --headless '+luafile tests/mini_diff.lua' +qa
+```
+
+Check the lazygit summary totals, untracked/binary files, unborn branches, cancellation, resize, and window lifecycle (a temporary executable replaces lazygit for the UI test):
+
+```sh
+nvim --headless '+luafile tests/lazygit_stats.lua' +qa
+```
+
+MCP checks are listed separately in [mcp/README.md](mcp/README.md).

@@ -25,7 +25,7 @@ lazy.setup({
   require('plugins.lualine'),
   require('plugins.treesitter'),
   require('plugins.colorizer'),
-  require('plugins.gitsigns'),
+  require('plugins.mini-diff'),
   require('plugins.snacks'),
   require('plugins.blink'),
   require('plugins.lsp'),

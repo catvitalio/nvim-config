@@ -23,6 +23,8 @@ def test_sdk_tool_schemas_and_errors(tmp_path):
             }
             for tool in tools:
                 assert "cwd" in tool.input_schema["required"]
+                if tool.name in {"reply_to_thread", "resolve_thread", "reopen_thread"}:
+                    assert tool.input_schema["properties"]["author"]["default"] == "Pi"
             response = await client.call_tool("list_threads", {"cwd": str(root)})
             data = response.structured_content
             assert data["counts"]["open"] == 2
@@ -37,6 +39,10 @@ def test_sdk_tool_schemas_and_errors(tmp_path):
             }
             reply = await client.call_tool("reply_to_thread", arguments)
             assert not reply.is_error
+            updated = await client.call_tool(
+                "get_thread", {"cwd": str(root), "thread_id": thread["id"]}
+            )
+            assert updated.structured_content["thread"]["comments"][-1]["author"] == "Pi"
             resolved = await client.call_tool(
                 "resolve_thread", {key: value for key, value in arguments.items() if key != "body"}
             )

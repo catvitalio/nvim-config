@@ -51,7 +51,7 @@ def reply_to_thread(
     expected_version: Version,
     request_id: RequestId,
     body: str,
-    author: str = "Codex",
+    author: str = "Pi",
 ) -> dict[str, Any]:
     """Append an agent reply without resolving the thread; existing history is preserved."""
     return store.mutate(
@@ -66,7 +66,7 @@ def resolve_thread(
     thread_id: str,
     expected_version: Version,
     request_id: RequestId,
-    author: str = "Codex",
+    author: str = "Pi",
 ) -> dict[str, Any]:
     """Resolve a verified thread only if its version and active session still match."""
     return store.mutate("resolve", cwd, session_id, thread_id, expected_version, request_id, author)
@@ -79,7 +79,7 @@ def reopen_thread(
     thread_id: str,
     expected_version: Version,
     request_id: RequestId,
-    author: str = "Codex",
+    author: str = "Pi",
 ) -> dict[str, Any]:
     """Reopen a resolved thread with the same session/version checks as resolve."""
     return store.mutate("reopen", cwd, session_id, thread_id, expected_version, request_id, author)

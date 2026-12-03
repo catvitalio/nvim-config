@@ -190,6 +190,12 @@ function M.apply()
     set(group, { bg = p.added_text })
   end
   set('GitSignsDeleteInline', { fg = p.text, bg = p.removed_text })
+  set('MiniDiffOverAdd', { bg = p.added })
+  set('MiniDiffOverDelete', { fg = p.text, bg = p.removed })
+  set('MiniDiffOverContext', { fg = p.text, bg = p.removed })
+  set('MiniDiffOverContextBuf', { bg = p.added })
+  set('MiniDiffOverChange', { fg = p.text, bg = p.removed_text })
+  set('MiniDiffOverChangeBuf', { bg = p.added_text })
 
   local lazygit = _G.Snacks and Snacks.config.lazygit
   if lazygit and lazygit.config and lazygit.config.git and lazygit.config.git.paging then

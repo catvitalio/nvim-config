@@ -22,14 +22,14 @@ local function config()
         'snacks_layout_box',
       },
     },
-    providers = { gitsigns = true, search = true, marks = false },
+    providers = { mini_diff = true, search = true, marks = false },
   })
 end
 
 return {
   'petertriho/nvim-scrollbar',
   branch = 'refactor/v2',
-  dependencies = { 'lewis6991/gitsigns.nvim' },
+  dependencies = { 'nvim-mini/mini.diff' },
   event = { 'BufReadPost', 'BufNewFile' },
   config = config,
 }
