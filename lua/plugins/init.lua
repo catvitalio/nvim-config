@@ -26,7 +26,9 @@ lazy.setup({
   require('plugins.treesitter'),
   require('plugins.colorizer'),
   require('plugins.mini-diff'),
+  require('plugins.git-blame'),
   require('plugins.snacks'),
+  require('plugins.agent'),
   require('plugins.blink'),
   require('plugins.lsp'),
   require('plugins.format'),
@@ -38,7 +40,6 @@ lazy.setup({
   require('plugins.hlslens'),
   require('plugins.im-select'),
   require('plugins.review'),
-  require('plugins.which-key'),
 }, {
   ui = {
     backdrop = 100,
