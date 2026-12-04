@@ -12,7 +12,7 @@ Opinionated Neovim config optimized for fast navigation, minimal UI noise, and s
 - **Git:** Git signs and inline diff overlays with [mini.diff](https://github.com/nvim-mini/mini.diff), floating lazygit with delta, and merge conflict helpers.
 - **Review:** local line comments with [fude.nvim](https://github.com/flexphere/fude.nvim), plus an optional MCP server for agent replies and thread resolution.
 - **Tools:** floating shell terminals, Conform formatting, nvim-lint, and Python debugging with DAP.
-- **Workspace:** automatic session save/restore, Barbar buffer tabs, recently closed buffers via bufstack, fuzzy command completion, and which-key hints.
+- **Workspace:** automatic session save/restore, Barbar buffer tabs, recently closed buffers via bufstack and fuzzy command completion.
 - **Appearance:** [Obscure](https://github.com/mikovskii/obscure.nvim) syntax colors with a shared UI layer for flat backgrounds, muted inactive elements, consistent selections, and subdued diff colors.
 - **Search:** hlslens match hints and nvim-scrollbar v2 with diagnostic, search, and Git markers.
 
