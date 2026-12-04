@@ -1,5 +1,6 @@
 local function config()
   local lualine = require('lualine')
+  local agent_tabs = require('agent_tabs.lualine')
 
   local filename = {
     'filename',
@@ -72,7 +73,12 @@ local function config()
       },
       lualine_x = {},
       lualine_y = {},
-      lualine_z = {},
+      lualine_z = {
+        {
+          agent_tabs.component,
+          color = agent_tabs.color,
+        },
+      },
     },
     inactive_sections = {
       lualine_a = {},
@@ -90,6 +96,6 @@ end
 return {
   'nvim-lualine/lualine.nvim',
   event = 'UIEnter',
-  dependencies = { 'nvim-tree/nvim-web-devicons' },
+  dependencies = { 'nvim-tree/nvim-web-devicons', 'catvitalio/agent-tabs.nvim' },
   config = config,
 }

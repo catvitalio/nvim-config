@@ -16,6 +16,7 @@ local function check_ui()
       'SnacksPickerPreview',
       'BufferCurrent',
       'BufferInactive',
+      'AgentTabsSpinner',
       'lualine_a_normal',
       'lualine_c_normal',
     }) do
@@ -24,14 +25,24 @@ local function check_ui()
     for _, g in ipairs({
       'BufferCurrentSign',
       'BufferCurrentSignRight',
+      'AgentTabsSpinner',
       'CmdlineMatch',
       'SnacksPickerMatch',
       'lualine_a_normal',
     }) do
       assert(hl(g).fg == 0x6a8cbc, label .. ' accent ' .. g)
     end
-    for _, g in ipairs({ 'BufferInactive', 'lualine_c_normal', 'Whitespace', 'SnacksIndent' }) do
+    for _, g in ipairs({
+      'BufferInactive',
+      'lualine_c_normal',
+      'Whitespace',
+      'SnacksIndent',
+      'GitBlame',
+    }) do
       assert(hl(g).fg == num(p.muted), label .. ' muted ' .. g)
+    end
+    for _, g in ipairs({ 'BufferCurrentMod', 'BufferInactiveMod' }) do
+      assert(hl(g).fg == num(p.yellow), label .. ' unread ' .. g)
     end
     assert(hl('PmenuSel').bg == hl('SnacksPickerListCursorLine').bg)
     assert(hl('ScrollbarTrack').bg == num(p.background), label .. ' scrollbar track')

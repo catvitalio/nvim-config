@@ -122,13 +122,14 @@ function M.apply()
     'NonText',
     'SnacksIndent',
     'SnacksIndentScope',
-    'GitSignsCurrentLineBlame',
+    'GitBlame',
   }) do
     set(group, { fg = p.muted })
   end
   for _, group in ipairs({ 'SnacksPickerMatch', 'CmdlineMatch' }) do
     set(group, { fg = p.active, bold = true })
   end
+  set('AgentTabsSpinner', { fg = p.active, bg = p.background })
   for _, group in ipairs({ 'LazyH1', 'LazyButtonActive' }) do
     set(group, { fg = p.active, bg = p.selection, bold = true })
   end
