@@ -28,7 +28,9 @@ return {
       },
     },
     config = function()
-      require('agent_tabs').setup()
+      require('agent_tabs').setup({
+        agent_picker = { 'codex', 'kimi' },
+      })
     end,
   },
 }
