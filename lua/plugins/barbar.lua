@@ -35,7 +35,6 @@ return {
       { '<A-w>', '<Cmd>bd<CR>', desc = 'Buffer Delete' },
       { '<A-t>', '<Cmd>enew<CR>', desc = 'Buffer New' },
       { '<A-Tab>', '<Cmd>enew<CR>', desc = 'Buffer New' },
-      { '<A-S-t>', '<Cmd>BufReopen<CR>', desc = 'Buffer Reopen' },
     },
     config = config,
     version = '^1.0.0',
