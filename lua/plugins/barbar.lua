@@ -33,6 +33,7 @@ return {
       { '<A-9>', '<Cmd>BufferGoto 9<CR>', desc = 'Buffer Goto 9' },
       { '<A-0>', '<Cmd>BufferGoto 10<CR>', desc = 'Buffer Goto 10' },
       { '<A-w>', '<Cmd>bd<CR>', desc = 'Buffer Delete' },
+      { '<A-S-w>', '<Cmd>bd!<CR>', desc = 'Buffer Delete' },
       { '<A-t>', '<Cmd>enew<CR>', desc = 'Buffer New' },
       { '<A-Tab>', '<Cmd>enew<CR>', desc = 'Buffer New' },
     },
