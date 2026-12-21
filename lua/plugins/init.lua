@@ -1,4 +1,5 @@
-local lazypath = vim.fn.stdpath('data') .. '/lazy/lazy.nvim'
+local root = vim.g.nix_lazy_root or (vim.fn.stdpath('data') .. '/lazy')
+local lazypath = root .. '/lazy.nvim'
 if not vim.loop.fs_stat(lazypath) then
   vim.fn.system({
     'git',
@@ -40,6 +41,8 @@ lazy.setup({
   require('plugins.im-select'),
   require('plugins.review'),
 }, {
+  root = root,
+  lockfile = vim.g.nix_lazy_lockfile,
   ui = {
     backdrop = 100,
     border = 'rounded',
@@ -49,6 +52,7 @@ lazy.setup({
       enabled = true,
     },
     rtp = {
+      reset = vim.g.nix_lazy_lockfile == nil,
       disabled_plugins = {
         'gzip',
         'tarPlugin',
