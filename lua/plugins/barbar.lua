@@ -37,6 +37,5 @@ return {
       { '<A-Tab>', '<Cmd>enew<CR>', desc = 'Buffer New' },
     },
     config = config,
-    version = '^1.0.0',
   },
 }
