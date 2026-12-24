@@ -97,14 +97,6 @@ local function config()
   })
 end
 
-local function hide_others(skip_buf)
-  for _, t in ipairs(Snacks.terminal.list()) do
-    if t.buf ~= skip_buf and t:valid() then
-      t:hide()
-    end
-  end
-end
-
 local float_win = {
   style = 'float',
   border = 'rounded',
@@ -119,7 +111,7 @@ local function term_keys()
       '<M-S-' .. n .. '>',
       function()
         local existing = Snacks.terminal.get(nil, { count = i, create = false })
-        hide_others(existing and existing.buf)
+        require('utils.overlays').hide_all({ terminal_buf = existing and existing.buf })
         Snacks.terminal.toggle(nil, {
           count = i,
           win = vim.tbl_extend(
@@ -144,27 +136,37 @@ return {
     {
       '<A-e>',
       function()
-        Snacks.picker.explorer()
+        require('utils.overlays').toggle_picker('explorer', function()
+          Snacks.picker.explorer()
+        end)
       end,
       desc = 'File explorer',
+      mode = { 'n', 't' },
     },
     {
       '<A-p>',
       function()
-        Snacks.picker.smart()
+        require('utils.overlays').toggle_picker('smart', function()
+          Snacks.picker.smart()
+        end)
       end,
       desc = 'Find files (smart)',
+      mode = { 'n', 't' },
     },
     {
       '<A-f>',
       function()
-        Snacks.picker.grep()
+        require('utils.overlays').toggle_picker('grep', function()
+          Snacks.picker.grep()
+        end)
       end,
       desc = 'Live grep',
+      mode = { 'n', 't' },
     },
     {
       'gr',
       function()
+        require('utils.overlays').hide_all()
         Snacks.picker.lsp_references()
       end,
       desc = 'LSP references',
@@ -172,6 +174,7 @@ return {
     {
       'gd',
       function()
+        require('utils.overlays').hide_all()
         Snacks.picker.lsp_definitions()
       end,
       desc = 'LSP definitions',
@@ -179,6 +182,8 @@ return {
     {
       '<A-g>',
       function()
+        local existing = Snacks.terminal.get({ 'lazygit' }, { create = false })
+        require('utils.overlays').hide_all({ terminal_buf = existing and existing.buf })
         Snacks.lazygit()
       end,
       desc = '[g]it',
@@ -197,6 +202,7 @@ return {
           vim.notify('Line not committed yet', vim.log.levels.WARN)
           return
         end
+        require('utils.overlays').hide_all()
         Snacks.lazygit({ args = { '--filter', file } })
         vim.schedule(function()
           vim.api.nvim_chan_send(vim.b.terminal_job_id, '/' .. hash .. '\r')

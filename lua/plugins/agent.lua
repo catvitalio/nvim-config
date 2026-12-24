@@ -1,7 +1,6 @@
 return {
   {
     'catvitalio/agent-tabs.nvim',
-    dir = vim.fn.expand('~/projects/agent-tabs'),
     event = 'UIEnter',
     cmd = {
       'AgentTabsToggle',
@@ -16,6 +15,10 @@ return {
       {
         '<A-Space>',
         function()
+          local ui = package.loaded['agent_tabs.ui']
+          if not (ui and ui.is_visible()) then
+            require('utils.overlays').hide_all({ agent_tabs = true })
+          end
           require('agent_tabs').toggle()
         end,
         desc = 'Toggle agents',
@@ -26,6 +29,7 @@ return {
       require('agent_tabs').setup({
         default_agent = 'agy',
         agent_picker = { 'agy' },
+        keymaps = { toggle = false },
       })
     end,
   },
