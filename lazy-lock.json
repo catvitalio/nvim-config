@@ -1,6 +1,6 @@
 {
   "Comment.nvim": { "branch": "master", "commit": "e30b7f2008e52442154b66f7c519bfd2f1e32acb" },
-  "agent-tabs.nvim": { "branch": "main", "commit": "8c6216f0aa84d7d05eb01b870188d32bcad79c86" },
+  "agent-tabs.nvim": { "branch": "main", "commit": "e1f98b254133a930dc606adbf11ee5fca5a6392d" },
   "auto-session": { "branch": "main", "commit": "02a5588f677970a9bc784115c62bef9e5855499b" },
   "barbar.nvim": { "branch": "master", "commit": "337ecfadb8bf005050990bf2f624dc4fc828dabd" },
   "blink.cmp": { "branch": "main", "commit": "78336bc89ee5365633bcf754d93df01678b5c08f" },
