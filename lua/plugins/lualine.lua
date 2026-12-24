@@ -1,6 +1,7 @@
 local function config()
   local lualine = require('lualine')
   local agent_tabs = require('agent_tabs.lualine')
+  local lazygit_stats = require('lazygit_stats')
 
   local filename = {
     'filename',
@@ -70,6 +71,7 @@ local function config()
       lualine_c = {
         '%=',
         filename,
+        { lazygit_stats.component },
       },
       lualine_x = {},
       lualine_y = {},

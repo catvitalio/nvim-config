@@ -28,9 +28,9 @@ local function config()
       win = {
         border = 'none',
         width = 0.9999,
-        row = 1,
+        row = 0,
         height = function()
-          return math.max(1, vim.o.lines - vim.o.cmdheight - 2)
+          return math.max(1, vim.o.lines - vim.o.cmdheight - 1)
         end,
         on_win = function(terminal)
           require('lazygit_stats').attach(terminal)

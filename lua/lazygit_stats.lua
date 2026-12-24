@@ -1,7 +1,45 @@
 local M = {}
 local sessions = {}
 local launch_dirs = setmetatable({}, { __mode = 'k' })
-local ns = vim.api.nvim_create_namespace('lazygit_stats')
+
+local function escape(text)
+  return tostring(text):gsub('%%', '%%%%')
+end
+
+local function refresh_statusline()
+  if package.loaded.lualine then
+    pcall(require('lualine').refresh, { place = { 'statusline' } })
+  else
+    vim.cmd.redrawstatus()
+  end
+end
+
+local function sync_highlights()
+  local bg = vim.api.nvim_get_hl(0, { name = 'lualine_c_normal', link = false }).bg
+    or vim.api.nvim_get_hl(0, { name = 'Normal', link = false }).bg
+  local function define(target, source)
+    local hl = vim.api.nvim_get_hl(0, { name = source, link = false })
+    vim.api.nvim_set_hl(0, target, {
+      fg = hl.fg,
+      bg = bg,
+      italic = hl.italic,
+      bold = hl.bold,
+    })
+  end
+  define('LazygitStatsFiles', 'Comment')
+  define('LazygitStatsAdded', 'Added')
+  define('LazygitStatsRemoved', 'Removed')
+  define('LazygitStatsWarn', 'DiagnosticWarn')
+end
+
+local function format_chunks(chunks)
+  local parts = {}
+  for _, chunk in ipairs(chunks) do
+    table.insert(parts, ('%%#%s#%s'):format(chunk[2], escape(chunk[1])))
+  end
+  table.insert(parts, '%*')
+  return table.concat(parts)
+end
 
 local function numstat(text)
   local result = { files = 0, added = 0, removed = 0 }
@@ -157,6 +195,15 @@ function M.collect(cwd, callback)
   return cancel
 end
 
+function M.component()
+  for _, state in pairs(sessions) do
+    if vim.api.nvim_win_is_valid(state.parent) then
+      return state.text or ''
+    end
+  end
+  return ''
+end
+
 function M.detach(terminal)
   local state = sessions[terminal]
   if not state then
@@ -169,12 +216,7 @@ function M.detach(terminal)
     state.cancel()
   end
   vim.api.nvim_del_augroup_by_id(state.group)
-  if vim.api.nvim_win_is_valid(state.win) then
-    vim.api.nvim_win_close(state.win, true)
-  end
-  if vim.api.nvim_buf_is_valid(state.buf) then
-    vim.api.nvim_buf_delete(state.buf, { force = true })
-  end
+  refresh_statusline()
 end
 
 function M.attach(terminal)
@@ -185,32 +227,15 @@ function M.attach(terminal)
     launch_dirs[terminal] = vim.fn.fnamemodify(cwd, ':p')
   end
   local cwd = launch_dirs[terminal]
-  local buf = vim.api.nvim_create_buf(false, true)
-  vim.bo[buf].filetype = 'lazygit_stats'
-  vim.bo[buf].bufhidden = 'wipe'
-  local function geometry()
-    local config = vim.api.nvim_win_get_config(parent)
-    return {
-      relative = 'editor',
-      row = math.max(0, config.row - 1),
-      col = config.col,
-      width = config.width,
-      height = 1,
-      style = 'minimal',
-      focusable = false,
-      zindex = (config.zindex or 50) + 1,
-      border = 'none',
-    }
-  end
-  local win = vim.api.nvim_open_win(buf, false, geometry())
-  vim.wo[win].winhighlight = 'Normal:NormalFloat'
+  sync_highlights()
   local state = {
-    win = win,
-    buf = buf,
+    parent = parent,
+    text = format_chunks({ { '…', 'LazygitStatsFiles' } }),
     timer = assert(vim.uv.new_timer()),
-    group = vim.api.nvim_create_augroup('lazygit_stats_' .. buf, { clear = true }),
+    group = vim.api.nvim_create_augroup('lazygit_stats_' .. parent, { clear = true }),
   }
   sessions[terminal] = state
+  refresh_statusline()
   local function alive()
     return sessions[terminal] == state and vim.api.nvim_win_is_valid(parent)
   end
@@ -218,24 +243,9 @@ function M.attach(terminal)
     if not alive() then
       return
     end
-    local line = ''
-    for _, chunk in ipairs(chunks) do
-      line = line .. chunk[1]
-    end
-    vim.bo[buf].modifiable = true
-    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { line })
-    vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-    local col = 0
-    for _, chunk in ipairs(chunks) do
-      vim.api.nvim_buf_set_extmark(buf, ns, 0, col, {
-        end_col = col + #chunk[1],
-        hl_group = chunk[2],
-      })
-      col = col + #chunk[1]
-    end
-    vim.bo[buf].modifiable = false
+    state.text = format_chunks(chunks)
+    refresh_statusline()
   end
-  render({ { '…', 'Comment' } })
   local function refresh()
     if not alive() then
       if sessions[terminal] == state then
@@ -251,35 +261,31 @@ function M.attach(terminal)
       if err then
         render({
           {
-            ' Git: '
+            'Git: '
               .. (err ~= '' and err or 'не удалось получить статистику'),
-            'DiagnosticWarn',
+            'LazygitStatsWarn',
           },
         })
       else
         render({
-          { stats.files .. ' files ', 'Comment' },
-          { '+' .. stats.added, 'Added' },
-          { ' ', 'NormalFloat' },
-          { '-' .. stats.removed, 'Removed' },
+          { stats.files .. ' files ', 'LazygitStatsFiles' },
+          { '+' .. stats.added .. ' ', 'LazygitStatsAdded' },
+          { '-' .. stats.removed, 'LazygitStatsRemoved' },
         })
       end
       state.timer:start(2000, 0, vim.schedule_wrap(refresh))
     end)
   end
-  vim.api.nvim_create_autocmd('VimResized', {
+  vim.api.nvim_create_autocmd('ColorScheme', {
     group = state.group,
     callback = function()
-      vim.schedule(function()
-        if alive() and vim.api.nvim_win_is_valid(win) then
-          vim.api.nvim_win_set_config(win, geometry())
-        end
-      end)
+      sync_highlights()
+      refresh_statusline()
     end,
   })
   vim.api.nvim_create_autocmd('WinClosed', {
     group = state.group,
-    pattern = { tostring(parent), tostring(win) },
+    pattern = tostring(parent),
     callback = function()
       M.detach(terminal)
     end,
