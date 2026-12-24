@@ -29,6 +29,10 @@ return {
       require('agent_tabs').setup({
         default_agent = 'agy',
         agent_picker = { 'agy' },
+        float = {
+          width = 0.9,
+          height = 0.96,
+        },
         keymaps = { toggle = false },
       })
     end,
