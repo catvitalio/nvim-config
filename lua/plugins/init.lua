@@ -29,6 +29,7 @@ lazy.setup({
   require('plugins.mini-diff'),
   require('plugins.git-blame'),
   require('plugins.snacks'),
+  require('plugins.agent'),
   require('plugins.blink'),
   require('plugins.lsp'),
   require('plugins.format'),
