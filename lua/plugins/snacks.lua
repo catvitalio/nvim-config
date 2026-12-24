@@ -70,6 +70,9 @@ local function config()
           ignored = true,
           exclude = { '.git' },
         },
+        smart = {
+          filter = { cwd = true },
+        },
       },
       layouts = {
         default = {
