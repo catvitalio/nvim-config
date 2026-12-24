@@ -31,7 +31,7 @@ return {
         agent_picker = { 'agy' },
         float = {
           width = 0.9,
-          height = 0.96,
+          height = 0.9,
         },
         keymaps = { toggle = false },
       })
