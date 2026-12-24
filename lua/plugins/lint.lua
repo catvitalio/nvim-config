@@ -11,7 +11,10 @@ local function config()
   }
 
   vim.api.nvim_create_autocmd({ 'BufWritePost', 'BufReadPost' }, {
-    callback = function()
+    callback = function(args)
+      if require('utils.external').is_external(args.buf) then
+        return
+      end
       require('lint').try_lint()
     end,
   })

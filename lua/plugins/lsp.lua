@@ -46,6 +46,15 @@ local function config()
   vim.lsp.enable('nil_ls')
   -- swift
   vim.lsp.enable('sourcekit')
+
+  vim.api.nvim_create_autocmd({ 'BufReadPost', 'LspAttach' }, {
+    group = vim.api.nvim_create_augroup('ExternalDiagnostics', { clear = true }),
+    callback = function(args)
+      if require('utils.external').is_external(args.buf) then
+        vim.diagnostic.enable(false, { bufnr = args.buf })
+      end
+    end,
+  })
 end
 
 return {
