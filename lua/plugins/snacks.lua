@@ -164,7 +164,6 @@ return {
         end)
       end,
       desc = 'Live grep',
-      mode = { 'n', 't' },
     },
     {
       'gr',
